@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <title>{{title}}</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel='stylesheet' href='/stylesheets/style.css'/>
+    <script src="/javascripts/chat.js"></script>
+</head>
+<body onload="init()">
+{{> header }}
+
+<main class="container mt-4">
+    <h2 class="mb-4">{{title}}</h2>
+    <p class="lead">Inserisci l'ID della stanza a cui vuoi partecipare,<br> oppure clicca su "Genera stanza" per crearne una nuova.</p>
+    <div id="initial_form" class="card p-4 mb-4 shadow-sm">
+        <form onsubmit="return false;">
+            <div class="mb-3">
+                <label for="name" class="form-label">Il tuo nome</label>
+                <input type="text" id="name" name="name" class="form-control" autocomplete="off">
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="isTopCritic" name="isTopCritic">
+                <label class="form-check-label" for="isTopCritic">
+                    Accedi come <span class="text-danger fw-bold">Top Critic</span>
+                </label>
+            </div>
+            <div class="mb-3 row">
+                <div class="col">
+                    <label for="roomNo" class="form-label">Stanza</label>
+                    <input type="text" id="roomNo" name="roomNo" class="form-control" autocomplete="off">
+                </div>
+                <div class="col-auto d-flex align-items-end">
+                    <button id="roomNoGenerator" type="button" class="btn btn-outline-secondary ms-2" onclick="generateRoom()">Genera stanza</button>
+                </div>
+            </div>
+            <button id="connect" type="button" class="btn btn-primary w-100" onclick="connectToRoom()">Connetti</button>
+        </form>
+        <div id="rooms_list" class="mt-4">
+            <h5>Stanze create di recente</h5>
+            <ul id="rooms_ul" class="list-group"></ul>
+        </div>
+    </div>
+    <div id="chat_interface" class="card p-4 shadow-sm" style="display: none">
+        <div class="mb-3">
+            <span id="who_you_are" class="fw-bold"></span>, sei nella stanza: <span id="in_room" class="fw-bold"></span>
+        </div>
+        <div id="history" class="border rounded p-3 mb-3 bg-light" style="height: 250px; overflow-y: auto;"></div>
+        <form id="input" class="d-flex" onsubmit="return false;">
+            <input type="text" id="chat_input" name="chat_input" class="form-control me-2" placeholder="Scrivi un messaggio..." autocomplete="off">
+            <button id="chat_send" type="button" class="btn btn-success" onclick="sendChatText()">Invia</button>
+        </form>
+    </div>
+</main>
+
+{{> footer }}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

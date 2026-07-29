@@ -1,0 +1,43 @@
+<form method="get" action="{{action}}" class="mb-4">
+    <div class="row">
+        <div class="col-md-3">
+            <input type="text" name="{{searchName}}" class="form-control" placeholder="{{placeholder}}" value="{{searchValue}}">
+        </div>
+        <div class="col-md-3">
+            {{#if useDropdownForRole}}
+            <select name="role" id="role-select" class="form-control">
+                <option value="">Filtra per ruolo</option>
+            </select>
+            {{else}}
+            <input type="text" name="role" class="form-control" placeholder="Filtra per ruolo" value="{{role}}">
+            {{/if}}
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="movieName" class="form-control" placeholder="Filtra per nome del film" value="{{movieName}}">
+        </div>
+        <div class="col-md-3 d-flex">
+            <button type="submit" class="btn btn-primary me-2">Filtra</button>
+            <a href="{{action}}" class="btn btn-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+{{#if useDropdownForRole}}
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const roleSelect = document.getElementById('role-select');
+        try {
+            const response = await fetch('/crews/roles'); // Assicurati che il percorso sia corretto
+            const roles = await response.json();
+            roles.forEach(role => {
+                const option = document.createElement('option');
+                option.value = role;
+                option.textContent = role;
+                roleSelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Errore nel caricamento dei ruoli:', error);
+        }
+    });
+</script>
+{{/if}}

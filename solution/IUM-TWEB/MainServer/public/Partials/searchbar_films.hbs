@@ -1,0 +1,127 @@
+<form class="row g-3 align-items-center p-3 bg-light rounded shadow-sm" action="/films" method="get" id="film-filter-form" autocomplete="off">
+    <div class="col-md-4">
+        <input 
+            type="text" 
+            class="form-control" 
+            name="search" 
+            placeholder="🔍 Cerca film per nome..." 
+            value="{{search}}">
+    </div>
+    <div class="col-md-2">
+        <select class="form-select" name="country">
+            <option value="" {{#if (eq country "")}}selected{{/if}}>Tutti i Paesi</option>
+            {{#each filters.countries}}
+                <option value="{{this}}" {{#if (eq ../country this)}}selected{{/if}}>{{this}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select class="form-select" name="language">
+            <option value="" {{#if (eq language "")}}selected{{/if}}>Tutte le Lingue</option>
+            {{#each filters.languages}}
+                <option value="{{this}}" {{#if (eq ../language this)}}selected{{/if}}>{{this}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <input 
+            type="text" 
+            class="form-control" 
+            name="studios" 
+            placeholder="Studios" 
+            value="{{studios}}">
+    </div>
+    <div class="col-md-1">
+        <input 
+            type="number" 
+            class="form-control" 
+            name="year" 
+            placeholder="Anno" 
+            min="1800" 
+            max="2100" 
+            value="{{year}}">
+    </div>
+    <div class="col-md-2">
+        <select class="form-select" name="genres">
+            <option value="" {{#if (eq genres "")}}selected{{/if}}>Tutti i Generi</option>
+            {{#each filters.genres}}
+                <option value="{{this}}" {{#if (eq ../genres this)}}selected{{/if}}>{{this}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-center">
+        <select class="form-select me-1 flex-grow-1" name="rating">
+            <option value="" {{#if (eq rating "")}}selected{{/if}}>Tutti i rating</option>
+            <option value="0" {{#if (eq rating "0")}}selected{{/if}}>0</option>
+            <option value="1" {{#if (eq rating "1")}}selected{{/if}}>1</option>
+            <option value="2" {{#if (eq rating "2")}}selected{{/if}}>2</option>
+            <option value="3" {{#if (eq rating "3")}}selected{{/if}}>3</option>
+            <option value="4" {{#if (eq rating "4")}}selected{{/if}}>4</option>
+            <option value="5" {{#if (eq rating "5")}}selected{{/if}}>5</option>
+            <option value="null" {{#if (eq rating "null")}}selected{{/if}}>Senza valutazione</option>
+        </select>
+        <button 
+            type="button" 
+            class="btn btn-sm me-1 px-2 {{#if (and (eq sort 'rating') (eq order 'asc'))}}btn-dark{{else}}btn-outline-secondary{{/if}}" 
+            onclick="toggleSort('rating','asc')"
+            title="Ordina crescente"
+        >▲</button>
+        <button 
+            type="button" 
+            class="btn btn-sm px-2 {{#if (and (eq sort 'rating') (eq order 'desc'))}}btn-dark{{else}}btn-outline-secondary{{/if}}" 
+            onclick="toggleSort('rating','desc')"
+            title="Ordina decrescente"
+        >▼</button>
+    </div>
+    <div class="col-md-2 d-flex align-items-center">
+        <select class="form-select me-1 flex-grow-1" name="duration">
+            <option value="" {{#if (eq duration "")}}selected{{/if}}>Tutte le durate</option>
+            <option value="less60" {{#if (eq duration "less60")}}selected{{/if}}>Meno di 60 minuti</option>
+            <option value="60to120" {{#if (eq duration "60to120")}}selected{{/if}}>Da 60 a 120 minuti</option>
+            <option value="more120" {{#if (eq duration "more120")}}selected{{/if}}>Più di 120 minuti</option>
+            <option value="null" {{#if (eq duration "null")}}selected{{/if}}>Senza durata</option>
+        </select>
+        <button 
+            type="button" 
+            class="btn btn-sm me-1 px-2 {{#if (and (eq sort 'duration') (eq order 'asc'))}}btn-dark{{else}}btn-outline-secondary{{/if}}" 
+            onclick="toggleSort('duration','asc')"
+            title="Ordina crescente"
+        >▲</button>
+        <button 
+            type="button" 
+            class="btn btn-sm px-2 {{#if (and (eq sort 'duration') (eq order 'desc'))}}btn-dark{{else}}btn-outline-secondary{{/if}}" 
+            onclick="toggleSort('duration','desc')"
+            title="Ordina decrescente"
+        >▼</button>
+    </div>
+    <div class="col-md-2">
+        <select class="form-select" name="themes">
+            <option value="" {{#if (eq themes "")}}selected{{/if}}>Tutti i Temi</option>
+            {{#each filters.themes}}
+                <option value="{{this}}" {{#if (eq ../themes this)}}selected{{/if}}>{{this}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <input type="hidden" name="sort" id="sort-field" value="{{sort}}">
+    <input type="hidden" name="order" id="order-field" value="{{order}}">
+    <div class="col-md-12 mt-3 text-center">
+        <button type="submit" class="btn btn-primary me-2">Filtra</button>
+        <a href="/films" class="btn btn-secondary">Reset</a>
+    </div>
+</form>
+
+<script>
+function toggleSort(field, order) {
+    const sortField = document.getElementById('sort-field');
+    const orderField = document.getElementById('order-field');
+    // Se già attivo, disattiva
+    if (sortField.value === field && orderField.value === order) {
+        sortField.value = '';
+        orderField.value = '';
+    } else {
+        sortField.value = field;
+        orderField.value = order;
+    }
+    document.getElementById('film-filter-form').submit();
+}
+</script>

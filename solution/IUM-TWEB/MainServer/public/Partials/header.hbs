@@ -1,0 +1,38 @@
+<header class="mb-4">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand {{#if (eq activeSection 'home')}}active fw-bold border border-success rounded{{/if}}" href="/">🎬 CineFlux</a>
+            <!-- Searchbar globale -->
+            {{> searchbar_global 
+                action="/search" 
+                searchName="q" 
+                placeholder="Cerca film, attori..." 
+                searchValue=searchValue 
+                sortOptions=sortOptions 
+                sort=sort
+            }}
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link {{#if (eq activeSection 'films')}}active fw-bold border border-success rounded{{/if}}" href="/films">Film</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{#if (eq activeSection 'actors')}}active fw-bold border border-success rounded{{/if}}" href="/actors">Attori</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{#if (eq activeSection 'crews')}}active fw-bold border border-success rounded{{/if}}" href="/crews">Crew</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{#if (eq activeSection 'oscars')}}active fw-bold border border-success rounded{{/if}}" href="/oscars">Oscar</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{#if (eq activeSection 'chat')}}active fw-bold border border-success rounded{{/if}}" href="/chat">Chat</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{#if (eq activeSection 'search')}}active fw-bold border border-success rounded{{/if}}" href="/search">Ricerca</a>
+                </li>
+            </ul>
+            </div>
+        </div>
+    </nav>
+</header>

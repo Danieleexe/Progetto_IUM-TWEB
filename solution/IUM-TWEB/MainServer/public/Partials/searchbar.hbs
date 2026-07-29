@@ -1,0 +1,16 @@
+<form class="row g-3 mb-4" method="GET" action="{{action}}">
+    <div class="col-md-6">
+        <input type="text" class="form-control" name="{{searchName}}" placeholder="{{placeholder}}" value="{{searchValue}}">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" name="sort">
+            <option value="">Ordina per...</option>
+            {{#each sortOptions}}
+                <option value="{{this.value}}" {{#if (eq ../sort this.value)}}selected{{/if}}>{{this.label}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Applica</button>
+    </div>
+</form>

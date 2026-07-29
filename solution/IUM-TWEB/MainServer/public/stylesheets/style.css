@@ -1,0 +1,91 @@
+body {
+  padding: 5%;
+  font: 1rem "Lucida Grande", Helvetica, Arial, sans-serif; /* 1 rem == 16px */
+  background-color: #FFFFFF; /* Bianco */
+}
+
+  a {
+    color: #00B7FF;
+  }
+
+ /* h1 {
+    font-size: 34px;
+    color: black;
+  } */
+
+.logo {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  font-size: 2rem;
+  color: #FF0000;
+  z-index: 1000; /* Keep it on top */
+}
+
+.navbar {
+  margin-top: 2rem;
+  background-color: #333;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0;
+}
+
+.navbar ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap; /* permette di andare a capo*/
+}
+
+.navbar li {
+  margin: 0 1rem; /* Spaziatura tra link */
+}
+
+.navbar a {
+  text-decoration: none;
+  color: white;
+  font-size: 1rem;
+  padding: 0.5rem 1rem;
+  transition: background-color 0.3s;
+}
+
+.navbar a:hover {
+  background-color: #575757; /* Colore al passaggio del mouse */
+  border-radius: 4px;
+}
+
+.movie-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Adatta il numero di colonne */
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.movie-card {
+  text-align: center;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.movie-card img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+  h2{
+    font-size: 26px;
+    color: black;
+  }
+
+
+footer {
+  margin-top: 40px;
+  padding: 15px;
+  background-color: #222;
+  color: white;
+  text-align: center;
+}
