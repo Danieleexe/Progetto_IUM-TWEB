@@ -1,0 +1,611 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "CineFlux API",
+    "version": "1.1.0",
+    "description": "## Documentazione dettagliata delle API CineFlux\n\nQuesta documentazione copre tutte le API esposte dai tre server principali del progetto CineFlux:\n\n- **MainServer (Express, porta 3000):** gestisce la parte frontend, aggrega dati dagli altri server e offre endpoint per la navigazione e la ricerca.\n- **JavaServer (Spring Boot, porta 8080):** backend principale per i dati relazionali (film, attori, crew, ecc.), fornisce API REST per tutte le entità principali.\n- **ExpressN2 (porta 4000):** server secondario per la gestione delle recensioni Rotten Tomatoes e upload CSV.\n\n### Ricerca e filtri\n\nTutte le principali risorse supportano la ricerca testuale e la paginazione. Le sotto-sezioni (come attori di un film, crew di un film, ecc.) permettono di filtrare i dati tramite parametri di query o path.\n\n### Convenzioni\n- Tutti gli ID sono numerici (BIGINT/integer).\n- Le risposte sono in formato JSON.\n- Gli errori sono restituiti con codici HTTP standard e messaggi descrittivi.\n\n---\n"
+  },
+  "servers": [
+    { "url": "http://localhost:3000", "description": "MainServer (Express)" },
+    { "url": "http://localhost:8080", "description": "JavaServer (Spring Boot)" },
+    { "url": "http://localhost:4000", "description": "ExpressN2 (Recensioni Rotten Tomatoes e upload dati)" }
+  ],
+  "tags": [
+    { "name": "MainServer", "description": "API del frontend e aggregazione dati" },
+    { "name": "JavaServer", "description": "API REST per dati relazionali (film, attori, crew...)" },
+    { "name": "ExpressN2", "description": "API per recensioni Rotten Tomatoes e upload dati" }
+  ],
+  "paths": {
+    "/films": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Lista film (frontend)",
+        "description": "Restituisce una lista paginata di film per la visualizzazione nel frontend. Supporta ricerca testuale e ordinamento.",
+        "parameters": [
+          { "name": "page", "in": "query", "description": "Numero pagina (0-based)", "schema": { "type": "integer" } },
+          { "name": "size", "in": "query", "description": "Numero di film per pagina", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "description": "Testo da cercare nei titoli", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "description": "Ordinamento (es: id_asc, id_desc, rating_desc)", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista di film" }
+        }
+      }
+    },
+    "/films/{id}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Dettaglio film (frontend)",
+        "description": "Restituisce i dettagli di un film dato il suo ID, aggregando dati da più fonti.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Dettaglio film" },
+          "404": { "description": "Film non trovato" }
+        }
+      }
+    },
+    "/films/actors/{movieId}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Attori di un film",
+        "description": "Restituisce la lista degli attori di un film specifico. Utile per le pagine di dettaglio.",
+        "parameters": [
+          { "name": "movieId", "in": "path", "required": true, "description": "ID del film", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "description": "Filtra per nome attore", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista attori" }
+        }
+      }
+    },
+    "/films/crews/{movieId}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Crew di un film",
+        "description": "Restituisce la lista dei membri della crew di un film. Supporta ricerca per ruolo o nome.",
+        "parameters": [
+          { "name": "movieId", "in": "path", "required": true, "description": "ID del film", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "description": "Filtra per nome o ruolo", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista crew" }
+        }
+      }
+    },
+    "/films/countries/{movieId}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Paesi di produzione di un film",
+        "description": "Restituisce i paesi di produzione di un film.",
+        "parameters": [
+          { "name": "movieId", "in": "path", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista paesi" }
+        }
+      }
+    },
+    "/films/posters/{movieId}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Poster di un film",
+        "description": "Restituisce i link ai poster di un film.",
+        "parameters": [
+          { "name": "movieId", "in": "path", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista poster" }
+        }
+      }
+    },
+    "/films/genres/{movieId}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Generi di un film",
+        "description": "Restituisce i generi associati a un film.",
+        "parameters": [
+          { "name": "movieId", "in": "path", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista generi" }
+        }
+      }
+    },
+    "/films/languages/{movieId}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Lingue di un film",
+        "description": "Restituisce le lingue disponibili per un film (originale, doppiaggio, ecc.).",
+        "parameters": [
+          { "name": "movieId", "in": "path", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista lingue" }
+        }
+      }
+    },
+    "/films/releases/{movieId}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Release di un film",
+        "description": "Restituisce le date di uscita di un film nei vari paesi e formati.",
+        "parameters": [
+          { "name": "movieId", "in": "path", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista release" }
+        }
+      }
+    },
+    "/films/studios/{movieId}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Studi di produzione di un film",
+        "description": "Restituisce gli studi di produzione di un film.",
+        "parameters": [
+          { "name": "movieId", "in": "path", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista studios" }
+        }
+      }
+    },
+    "/films/themes/{movieId}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Temi di un film",
+        "description": "Restituisce i temi principali trattati da un film.",
+        "parameters": [
+          { "name": "movieId", "in": "path", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista temi" }
+        }
+      }
+    },
+    "/actors": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Lista attori (frontend)",
+        "description": "Restituisce una lista paginata di attori. Supporta ricerca per nome.",
+        "parameters": [
+          { "name": "page", "in": "query", "description": "Numero pagina", "schema": { "type": "integer" } },
+          { "name": "size", "in": "query", "description": "Numero di attori per pagina", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "description": "Testo da cercare", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "description": "Ordinamento", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista attori" }
+        }
+      }
+    },
+    "/actors/by-name/{name}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Dettaglio attore per nome",
+        "description": "Restituisce i dettagli di un attore dato il nome.",
+        "parameters": [
+          { "name": "name", "in": "path", "required": true, "description": "Nome dell'attore", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Dettaglio attore" },
+          "404": { "description": "Attore non trovato" }
+        }
+      }
+    },
+    "/crews": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Lista crew (frontend)",
+        "description": "Restituisce una lista paginata di membri della crew. Supporta ricerca per nome o ruolo.",
+        "parameters": [
+          { "name": "page", "in": "query", "description": "Numero pagina", "schema": { "type": "integer" } },
+          { "name": "size", "in": "query", "description": "Numero di membri per pagina", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "description": "Testo da cercare", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "description": "Ordinamento", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista crew" }
+        }
+      }
+    },
+    "/crews/by-name/{name}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Dettaglio membro crew per nome",
+        "description": "Restituisce i dettagli di un membro della crew dato il nome.",
+        "parameters": [
+          { "name": "name", "in": "path", "required": true, "description": "Nome del membro crew", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Dettaglio membro crew" },
+          "404": { "description": "Membro crew non trovato" }
+        }
+      }
+    },
+    "/oscars": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Lista Oscar (frontend)",
+        "description": "Restituisce una lista paginata di premi Oscar. Supporta ricerca per anno, attore, film e vincitore.",
+        "parameters": [
+          { "name": "page", "in": "query", "description": "Numero pagina", "schema": { "type": "integer" } },
+          { "name": "size", "in": "query", "description": "Numero di Oscar per pagina", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "description": "Testo da cercare", "schema": { "type": "string" } },
+          { "name": "yearFilm", "in": "query", "description": "Anno del film", "schema": { "type": "integer" } },
+          { "name": "actorName", "in": "query", "description": "Nome attore", "schema": { "type": "string" } },
+          { "name": "movieName", "in": "query", "description": "Nome film", "schema": { "type": "string" } },
+          { "name": "winner", "in": "query", "description": "Solo vincitori (true/false)", "schema": { "type": "boolean" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista Oscar" }
+        }
+      }
+    },
+    "/oscars/{id}": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Dettaglio Oscar",
+        "description": "Restituisce i dettagli di un premio Oscar dato il suo ID.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "ID dell'Oscar", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Dettaglio Oscar" },
+          "404": { "description": "Oscar non trovato" }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Ricerca globale",
+        "description": "Esegue una ricerca globale su film, attori, crew e Oscar. Restituisce risultati aggregati per ogni categoria.",
+        "parameters": [
+          { "name": "q", "in": "query", "description": "Testo da cercare", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "description": "Numero pagina", "schema": { "type": "integer" } },
+          { "name": "size", "in": "query", "description": "Numero risultati per categoria", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Risultati ricerca" }
+        }
+      }
+    },
+    "/chat": {
+      "get": {
+        "tags": ["MainServer"],
+        "summary": "Pagina chat",
+        "description": "Restituisce la pagina della chat in tempo reale tra utenti.",
+        "responses": {
+          "200": { "description": "Pagina chat" }
+        }
+      }
+    },
+
+    "/api/movies": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Lista film (backend)",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "page", "in": "query", "description": "Numero pagina", "schema": { "type": "integer" } },
+          { "name": "size", "in": "query", "description": "Numero di film per pagina", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "description": "Testo da cercare nei titoli", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "description": "Ordinamento", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista di film" }
+        }
+      }
+    },
+    "/api/movies/{id}": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Dettaglio film (backend)",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Dettaglio film" },
+          "404": { "description": "Film non trovato" }
+        }
+      }
+    },
+    "/api/movies/top-rated": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Top 12 film per rating",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "responses": {
+          "200": { "description": "Lista top film" }
+        }
+      }
+    },
+    "/api/movies/top-italian": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Top 12 film italiani per rating",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "responses": {
+          "200": { "description": "Lista top film italiani" }
+        }
+      }
+    },
+    "/api/movies/upcoming": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Film in uscita",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "responses": {
+          "200": { "description": "Lista film in uscita" }
+        }
+      }
+    },
+    "/api/movies/by-name/{name}": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Cerca film per nome",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "name", "in": "path", "required": true, "description": "Nome del film", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Dettaglio film" },
+          "404": { "description": "Film non trovato" }
+        }
+      }
+    },
+    "/api/actors": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Lista attori (backend)",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "page", "in": "query", "description": "Numero pagina", "schema": { "type": "integer" } },
+          { "name": "size", "in": "query", "description": "Numero di attori per pagina", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "description": "Testo da cercare", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista attori" }
+        }
+      }
+    },
+    "/api/actors/by-movie": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Attori per film",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "movieId", "in": "query", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista attori" }
+        }
+      }
+    },
+    "/api/actors/by-name/{name}": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Cerca attore per nome",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "name", "in": "path", "required": true, "description": "Nome dell'attore", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Dettaglio attore" },
+          "404": { "description": "Attore non trovato" }
+        }
+      }
+    },
+    "/api/crews": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Lista crew (backend)",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "page", "in": "query", "description": "Numero pagina", "schema": { "type": "integer" } },
+          { "name": "size", "in": "query", "description": "Numero di membri per pagina", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "description": "Testo da cercare", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista crew" }
+        }
+      }
+    },
+    "/api/crews/by-movie": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Crew per film",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "movieId", "in": "query", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista crew" }
+        }
+      }
+    },
+    "/api/crews/by-name/{name}": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Cerca membro crew per nome",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "name", "in": "path", "required": true, "description": "Nome del membro crew", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Dettaglio membro crew" },
+          "404": { "description": "Membro crew non trovato" }
+        }
+      }
+    },
+    "/api/oscars": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Lista Oscar (backend)",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "page", "in": "query", "description": "Numero pagina", "schema": { "type": "integer" } },
+          { "name": "size", "in": "query", "description": "Numero di Oscar per pagina", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "description": "Testo da cercare", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista Oscar" }
+        }
+      }
+    },
+    "/api/oscars/{id}": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Dettaglio Oscar (backend)",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "ID dell'Oscar", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Dettaglio Oscar" },
+          "404": { "description": "Oscar non trovato" }
+        }
+      }
+    },
+    "/api/countries/by-movie": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Paesi di produzione per film",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "movieId", "in": "query", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista paesi" }
+        }
+      }
+    },
+    "/api/posters/by-movie": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Poster per film",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "movieId", "in": "query", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista poster" }
+        }
+      }
+    },
+    "/api/genres/by-movie": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Generi per film",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "movieId", "in": "query", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista generi" }
+        }
+      }
+    },
+    "/api/languages/by-movie": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Lingue per film",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "movieId", "in": "query", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista lingue" }
+        }
+      }
+    },
+    "/api/releases/by-movie": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Release per film",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "movieId", "in": "query", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista release" }
+        }
+      }
+    },
+    "/api/studios/by-movie": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Studi di produzione per film",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "movieId", "in": "query", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista studios" }
+        }
+      }
+    },
+    "/api/themes/by-movie": {
+      "get": {
+        "tags": ["JavaServer"],
+        "summary": "Temi per film",
+        "servers": [{ "url": "http://localhost:8080" }],
+        "parameters": [
+          { "name": "movieId", "in": "query", "required": true, "description": "ID del film", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista temi" }
+        }
+      }
+    },
+
+    "/rottentomatoes/{movieTitle}": {
+      "get": {
+        "tags": ["ExpressN2"],
+        "summary": "Recensioni Rotten Tomatoes per film",
+        "description": "Restituisce tutte le recensioni Rotten Tomatoes per un film dato il titolo. Utile per mostrare le recensioni nella pagina dettaglio film.",
+        "parameters": [
+          { "name": "movieTitle", "in": "path", "required": true, "description": "Titolo del film", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista recensioni" },
+          "404": { "description": "Film non trovato" }
+        }
+      }
+    },
+    "/rottentomatoes": {
+      "post": {
+        "tags": ["ExpressN2"],
+        "summary": "Aggiungi recensione Rotten Tomatoes",
+        "description": "Aggiunge una nuova recensione Rotten Tomatoes per un film. Richiede tutti i campi obbligatori nel body JSON.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rotten_tomatoes_link": { "type": "string", "description": "Link Rotten Tomatoes" },
+                  "movie_title": { "type": "string", "description": "Titolo del film" },
+                  "critic_name": { "type": "string", "description": "Nome del critico" },
+                  "top_critic": { "type": "boolean", "description": "Se il critico è top" },
+                  "publisher_name": { "type": "string", "description": "Nome della testata" },
+                  "review_type": { "type": "string", "description": "Fresh/Rotten" },
+                  "review_score": { "type": "number", "description": "Punteggio (1-5)" },
+                  "review_content": { "type": "string", "description": "Testo recensione" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Recensione aggiunta" }
+        }
+      }
+    }
+  }
+}
